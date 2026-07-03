@@ -12,10 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Install dependencies
-        run: sudo apt-get install -y ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
-      - name: Install yt-dlp
-        run: pip install yt-dlp
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install/Update yt-dlp
+        run: pip install -U yt-dlp
 
       - name: Download video
         run: yt-dlp -f "bv+ba/b" --merge-output-format mp4 "${{ github.event.inputs.url }}"
