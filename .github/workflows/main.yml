@@ -1,0 +1,27 @@
+name: YouTube Downloader
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'YouTube URL'
+        required: true
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install dependencies
+        run: sudo apt-get install -y ffmpeg
+
+      - name: Install yt-dlp
+        run: pip install yt-dlp
+
+      - name: Download video
+        run: yt-dlp -f "bv+ba/b" --merge-output-format mp4 "${{ github.event.inputs.url }}"
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: downloaded-video
+          path: ./*.mp4
