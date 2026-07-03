@@ -11,19 +11,28 @@ jobs:
   download:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Install dependencies
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: '18'
+          node-version: '20'
 
-      - name: Install/Update yt-dlp
+      - name: Install yt-dlp
         run: pip install -U yt-dlp
 
       - name: Download video
-        run: yt-dlp -f "bv+ba/b" --merge-output-format mp4 "${{ github.event.inputs.url }}"
+        # cookies.txt を指定し、ユーザーエージェントを偽装して実行
+        run: >
+          yt-dlp 
+          --cookies cookies.txt
+          --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+          --geo-bypass
+          -f "bv[ext=mp4]+ba[ext=m4a]/b[ext=mp4]"
+          "${{ github.event.inputs.url }}"
 
       - name: Upload result
         uses: actions/upload-artifact@v4
